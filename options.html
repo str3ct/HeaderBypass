@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeaderBypass · 规则管理</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ===================== 顶栏 ===================== -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="16 16 96 96" width="28" height="28" fill="#fff" focusable="false"><rect x="56" y="22" width="16" height="26" rx="8"/><rect x="56" y="80" width="16" height="26" rx="8"/><path d="M16,55 L84,55 L84,43 L112,64 L84,85 L84,73 L16,73 Z"/></svg></span>
+        <div class="brand-text">
+          <h1 class="brand-title">HeaderBypass</h1>
+          <p class="brand-sub">批量改写请求头与响应头 · 规则管理</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" data-action="import">导入</button>
+        <button type="button" class="btn btn-ghost" data-action="export">导出</button>
+        <button type="button" class="btn btn-primary" data-action="add-rule">+ 新建规则</button>
+      </div>
+    </header>
+
+    <!-- ===================== 主体 ===================== -->
+    <main class="app-main">
+      <!-- 规则列表 -->
+      <aside class="list-pane" aria-label="规则列表">
+        <div class="list-pane-head">
+          <span class="list-pane-title">规则</span>
+          <span class="list-count" id="rule-count">0</span>
+        </div>
+        <div id="rule-list" class="rule-list" role="list"></div>
+        <div id="list-empty" class="empty-state" hidden>
+          <p class="empty-title">还没有规则</p>
+          <p class="empty-hint">点击右上角「+ 新建规则」创建第一条头改写规则。</p>
+        </div>
+      </aside>
+
+      <!-- 编辑器 -->
+      <section class="editor-pane" aria-label="规则编辑器">
+        <div id="editor-empty" class="editor-empty">
+          <div class="editor-empty-inner">
+            <div class="editor-empty-mark">✦</div>
+            <p class="editor-empty-title">选择左侧规则进行编辑</p>
+            <p class="editor-empty-hint">或新建一条规则，配置 URL 匹配、资源类型与头改写操作。</p>
+          </div>
+        </div>
+
+        <form id="editor" class="editor" hidden>
+          <div class="editor-scroll">
+            <!-- 基本信息 -->
+            <div class="editor-section">
+              <div class="section-head">
+                <h2 class="section-title">基本信息</h2>
+              </div>
+              <div class="field-row field-row-inline">
+                <div class="field field-grow">
+                  <label class="field-label" for="f-name">名称</label>
+                  <input id="f-name" class="input" type="text" name="name"
+                         placeholder="例如：为 api.example.com 注入调试头" autocomplete="off" />
+                </div>
+                <label class="switch" title="启用 / 停用该规则">
+                  <input id="f-enabled" type="checkbox" name="enabled" checked />
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                  <span class="switch-label">启用</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 快速添加预设（下拉选择，选中即追加到下方请求/响应头） -->
+            <div class="editor-section" id="preset-section">
+              <div class="section-head">
+                <h2 class="section-title">⚡ 快速添加预设</h2>
+                <span class="field-note">选中即追加到下方请求/响应头</span>
+              </div>
+              <select id="preset-select" class="input select preset-select" aria-label="选择预设插入"></select>
+            </div>
+
+            <!-- 匹配条件 -->
+            <div class="editor-section">
+              <div class="section-head">
+                <h2 class="section-title">匹配条件</h2>
+              </div>
+
+              <div class="field">
+                <span class="field-label">匹配方式</span>
+                <div class="radio-group" id="f-matchtype" role="radiogroup" aria-label="匹配方式">
+                  <label class="radio">
+                    <input type="radio" name="matchType" value="urlFilter" checked />
+                    <span>urlFilter（DNR 语法）</span>
+                  </label>
+                  <label class="radio">
+                    <input type="radio" name="matchType" value="regex" />
+                    <span>正则表达式</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="f-urlfilter">URL 匹配</label>
+                <input id="f-urlfilter" class="input mono" type="text" name="urlFilter"
+                       placeholder="||example.com^" autocomplete="off" spellcheck="false" />
+                <p class="field-help" id="urlfilter-help">
+                  留空 = 匹配全部 URL。urlFilter 语法示例：<code>||example.com^</code>
+                </p>
+              </div>
+
+              <div class="field">
+                <span class="field-label">资源类型 <span class="field-note">（不选 = 全部）</span></span>
+                <div class="checkbox-grid" id="f-resourcetypes"></div>
+              </div>
+            </div>
+
+            <!-- 请求头 -->
+            <div class="editor-section">
+              <div class="section-head">
+                <h2 class="section-title">请求头改写</h2>
+                <button type="button" class="btn btn-small" data-action="add-op" data-kind="requestHeaders">+ 添加请求头</button>
+              </div>
+              <div class="op-rows" id="ops-request" data-kind="requestHeaders"></div>
+              <p class="ops-empty" data-empty="requestHeaders">暂无请求头操作，点击「+ 添加请求头」。</p>
+            </div>
+
+            <!-- 响应头 -->
+            <div class="editor-section">
+              <div class="section-head">
+                <h2 class="section-title">响应头改写</h2>
+                <button type="button" class="btn btn-small" data-action="add-op" data-kind="responseHeaders">+ 添加响应头</button>
+              </div>
+              <div class="op-rows" id="ops-response" data-kind="responseHeaders"></div>
+              <p class="ops-empty" data-empty="responseHeaders">暂无响应头操作，点击「+ 添加响应头」。</p>
+            </div>
+
+            <!-- 校验错误 -->
+            <div id="editor-errors" class="errors" hidden></div>
+          </div>
+
+          <!-- 底部操作 -->
+          <div class="editor-footer">
+            <span class="editor-foot-hint" id="editor-foot-hint"></span>
+            <div class="editor-foot-actions">
+              <button type="button" class="btn btn-ghost" data-action="cancel">取消</button>
+              <button type="button" class="btn btn-primary" data-action="save">保存规则</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- 导入用的隐藏文件选择 -->
+  <input id="import-file" type="file" accept=".json,application/json" hidden />
+
+  <!-- 轻量提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 共享契约（顺序固定）：constants → storage → rules-engine → templates → 本页脚本 -->
+  <script src="shared/constants.js"></script>
+  <script src="shared/storage.js"></script>
+  <script src="shared/rules-engine.js"></script>
+  <script src="shared/templates.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

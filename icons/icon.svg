@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <g fill="#ffffff">
+    <!-- broken wall (barrier) -->
+    <rect x="56" y="22" width="16" height="26" rx="8"/>
+    <rect x="56" y="80" width="16" height="26" rx="8"/>
+    <!-- bypass arrow passing through the gap -->
+    <path d="M16,55 L84,55 L84,43 L112,64 L84,85 L84,73 L16,73 Z"/>
+  </g>
+</svg>

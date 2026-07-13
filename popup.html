@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeaderBypass</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="hf-header">
+    <div class="hf-brand">
+      <span class="hf-logo" aria-hidden="true"><svg viewBox="16 16 96 96" width="16" height="16" fill="#fff" focusable="false"><rect x="56" y="22" width="16" height="26" rx="8"/><rect x="56" y="80" width="16" height="26" rx="8"/><path d="M16,55 L84,55 L84,43 L112,64 L84,85 L84,73 L16,73 Z"/></svg></span>
+      <span class="hf-name">HeaderBypass</span>
+    </div>
+    <div class="hf-master">
+      <span class="hf-master-label" id="masterLabel">全局</span>
+      <label class="switch" title="全局总开关：开启 / 停用全部规则">
+        <input type="checkbox" id="globalToggle" aria-label="全局总开关">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <div class="hf-hint" id="globalHint" role="status" hidden>
+    已全局停用 — 所有规则暂停生效
+  </div>
+
+  <div class="hf-status" id="statusLine">0 条规则生效中</div>
+
+  <main class="hf-list-wrap" id="listWrap">
+    <ul class="hf-list" id="ruleList"></ul>
+    <div class="hf-empty" id="emptyState" hidden>
+      <p class="hf-empty-title">暂无规则</p>
+      <p class="hf-empty-sub">打开完整设置，新建或导入改写规则</p>
+    </div>
+  </main>
+
+  <footer class="hf-footer">
+    <button type="button" class="hf-btn" id="openOptions">打开完整设置</button>
+  </footer>
+
+  <!-- classic scripts: attach to global HF. Order matters; popup.js LAST. -->
+  <script src="shared/constants.js"></script>
+  <script src="shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
